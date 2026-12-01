@@ -502,10 +502,10 @@ def build_parser() -> argparse.ArgumentParser:
     capture_cmd = subparsers.add_parser(
         "capture",
         help="Read one calibrated thermal image from a URTC head with the thermal inspection tool through a serial CAN adapter "
-             "(SLCAN, 500 kbit/s) and save it as .npy and false-colour PNG.",
+             "(SLCAN, 1 Mbit/s) and save it as .npy and false-colour PNG.",
     )
     capture_cmd.add_argument("--port", required=True, help="serial port of the adapter (COM3, /dev/ttyACM0) or a pyserial URL (socket://127.0.0.1:7777)")
-    capture_cmd.add_argument("--bitrate", type=int, default=500, choices=[10, 20, 50, 100, 125, 250, 500, 800, 1000], help="bit rate of the bus in kbit/s (default: %(default)s)")
+    capture_cmd.add_argument("--bitrate", type=int, default=1000, choices=[10, 20, 50, 100, 125, 250, 500, 800, 1000], help="bit rate of the bus in kbit/s (default: %(default)s)")
     capture_cmd.add_argument("--chunk-retries", type=int, default=0, metavar="N", help="how many times to ask again for a chunk of the image that was not answered (default: %(default)s, none)")
     capture_cmd.add_argument("--out", default="capture_output", help="Output directory (default: ./capture_output)")
     capture_cmd.add_argument("--variant", choices=sorted(THERMAL_VARIANTS), default=DEFAULT_VARIANT, help=variant_help)

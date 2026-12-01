@@ -7,7 +7,7 @@
 
 pyserial opens ``socket://127.0.0.1:PORT`` like a serial port, so the code under test is the real code, bytes and all:
 the
-commands of the adapter (``C``, ``S6``, ``O``), the frames as SLCAN text, the carriage returns. What answers is
+commands of the adapter (``C``, ``S8``, ``O``), the frames as SLCAN text, the carriage returns. What answers is
 ``SimulatedThermalHead``, a model written from the same description of the protocol, so a test shows that the two
 agree, not that
 a real head behaves this way.

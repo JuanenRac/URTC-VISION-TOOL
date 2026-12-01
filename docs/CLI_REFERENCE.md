@@ -28,7 +28,7 @@ positional arguments:
     selftest            Run the full synthetic thermal+RGB pipeline end-to-end
                         and save its output (no hardware needed).
     capture             Read one calibrated thermal image from a URTC head
-                        through a serial CAN adapter (SLCAN, 500 kbit/s) and
+                        through a serial CAN adapter (SLCAN, 1 Mbit/s) and
                         save it as .npy and false-colour PNG.
     analyze-roi         Map an RGB-space bounding box to thermal space and
                         report real temperature stats for it (runs against a
@@ -124,7 +124,7 @@ Reads one calibrated thermal image from a URTC head that carries the thermal ins
 `rack-check` take with `--frame` or `--frames`.
 
 `--port` is whatever pyserial can open: `COM3`, `/dev/ttyACM0` or a pyserial URL such as `socket://127.0.0.1:7777`. `--bitrate`
-(kbit/s, default 500, the rate of a URTC bus) must be one of the SLCAN rates: 10, 20, 50, 100, 125, 250, 500, 800 or 1000. The
+(kbit/s, default 1000, the rate of a URTC bus; give 500 for an early board) must be one of the SLCAN rates: 10, 20, 50, 100, 125, 250, 500, 800 or 1000. The
 adapter is closed, set up, opened, used and closed again; the exchange is the one of `urtc_thermal.py`: `0x250` starts a capture,
 `0x251` is polled until the head says it is ready, and each of the 48 chunks (12 for the 90641) is asked with `0x254` and answered
 with four `0x255` frames. The `--range` and `--calibration` options are the ones of `selftest`. `--chunk-retries N` (default 0, which keeps the

@@ -7,7 +7,8 @@
 
 ``urtc_thermal`` knows the messages and has no bus; this module is the bus. It speaks the small part of SLCAN the
 exchange needs:
-``C`` closes the channel, ``S6`` sets 500 kbit/s (the bit rate of a URTC bus), ``O`` opens it, and a standard data
+``C`` closes the channel, ``S8`` sets 1 Mbit/s (the bit rate of a URTC bus; early boards run at
+500 kbit/s), ``O`` opens it, and a standard data
 frame is
 ``t`` + three hex digits of identifier + one digit of length + the data in hex + a carriage return. Anything else the
 adapter says
@@ -30,9 +31,9 @@ import numpy as np
 
 from .urtc_thermal import CanMessage, ThermalProtocolError, read_frame
 
-# the bit rate codes of SLCAN; a URTC bus runs at 500 kbit/s
+# the bit rate codes of SLCAN; a URTC bus runs at 1 Mbit/s (500 kbit/s on early boards)
 BITRATE_CODES = {10: "0", 20: "1", 50: "2", 100: "3", 125: "4", 250: "5", 500: "6", 800: "7", 1000: "8"}
-DEFAULT_BITRATE_KBPS = 500
+DEFAULT_BITRATE_KBPS = 1000
 _FRAME = re.compile(r"^t([0-9A-Fa-f]{3})([0-8])([0-9A-Fa-f]*)$")
 
 
