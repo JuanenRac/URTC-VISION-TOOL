@@ -7,7 +7,8 @@
 
 ``urtc_thermal`` knows the messages and has no bus; this module is the bus. It speaks the small part of SLCAN the
 exchange needs:
-``C`` closes the channel, ``S8`` sets 1 Mbit/s (the bit rate of a URTC bus; early boards run at 500 kbit/s), ``O`` opens it, and a standard data
+``C`` closes the channel, ``S8`` sets 1 Mbit/s (the bit rate of a URTC bus; early boards run at
+500 kbit/s), ``O`` opens it, and a standard data
 frame is
 ``t`` + three hex digits of identifier + one digit of length + the data in hex + a carriage return. Anything else the
 adapter says
