@@ -67,7 +67,9 @@ def test_an_adapter_that_cannot_flush_its_input_is_still_opened(monkeypatch):
     install(monkeypatch, fake)
     link = SlcanLink("COM9")
     link.open()
-    assert [frame.decode() for frame in fake.written] == ["C\r", "S6\r", "O\r"] or len(fake.written) == 3
+    assert [frame.decode() for frame in fake.written] == ["C\r", "S8\r", "O\r"]
+    from vision_companion.cli import build_parser
+    assert build_parser().parse_args(["capture", "--port", "COM9"]).bitrate == 1000
     link.close()
     assert fake.closed
 

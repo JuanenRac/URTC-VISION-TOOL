@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **`capture` now uses the bit rate of the bus of the tool heads:** the default was still 500 kbit/s, while the URTC specification and the other URTC tools use 1 Mbit/s, so with no option the adapter did not hear a current head. The default is 1000; `--bitrate 500` is for the early boards. Checked against the simulated adapter only; nothing here has run against a real adapter or head.
+
 - **The coverage of the C host suites is the union of the lines the suites run:** `tools/run_host_tests.py` kept, for each source, the best figure of any one suite, so the lines that only another suite runs were not counted. It now reads the lines of every suite (`gcov -t`) and counts a line as run when any suite ran it, and as runnable when any suite compiled it.
 
 ## [0.2.3] - Damaged and byte-order-marked files handled and no lost serial frames
