@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+- **The coverage floor of the companion is raised from 97 to 98 percent (measured 98.6):** a calibration with an offset or a gain that is not a finite number, a sample without a source name, a datalake that answers with a status that is not a success without raising, a plan or a rule that is not an object, the absolute limits of a rule, an identifier that the simulated thermal head does not know, and the module started as a program are now tested.
+
 ## [0.2.4] - The copy of the shared test vectors is current again
 
 - **The copy of the shared test vectors is current again:** the rack and thermal vectors follow the shared source, including the reply reason for a target refused by the longest pre-heat.
