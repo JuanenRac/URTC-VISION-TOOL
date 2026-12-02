@@ -27,7 +27,7 @@
 
 | | |
 |---|---|
-| Version | `0.2.3` |
+| Version | `0.2.4` |
 | Reifegrad | Funktionsfähig |
 | Tests | 267 (`pytest`) |
 | Technik | C / STM32 / Python vision companion |

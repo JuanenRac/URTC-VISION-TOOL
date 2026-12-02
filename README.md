@@ -27,7 +27,7 @@
 
 | | |
 |---|---|
-| Version | `0.2.3` |
+| Version | `0.2.4` |
 | Maturity | Functional |
 | Tests | 267 (`pytest`) |
 | Stack | C / STM32 / Python vision companion |

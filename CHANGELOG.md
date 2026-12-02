@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [0.2.4] - The copy of the shared test vectors is current again
 
 - **The copy of the shared test vectors is current again:** the rack and thermal vectors follow the shared source, including the reply reason for a target refused by the longest pre-heat.
 
