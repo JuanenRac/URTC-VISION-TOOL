@@ -14,7 +14,7 @@ import types
 import numpy as np
 import pytest
 
-from vision_companion import cli, inspection, rack_check, rack_watch, slcan_link
+from vision_companion import cli, inspection, rack_check, rack_watch, sensor_drift, slcan_link
 from vision_companion.calibration import CalibrationError, load_calibration
 
 PLAN = {"schema": 1, "profile": {"rules": {"r": {"max_c": 90}}},
@@ -99,6 +99,24 @@ def test_a_calibration_in_another_encoding_is_a_calibration_error(tmp_path):
     path.write_text('{"schema": 1}', encoding="utf-16")
     with pytest.raises(CalibrationError):
         load_calibration(path)
+    # numbers no float can hold and nesting too deep end in the module's own error too
+    huge = 10 ** 400
+    for text in (json.dumps({"schema": 1, "gain": huge}), '{"schema": 1, "gain": ' + "1" * 5000 + "}", "[" * 100000):
+        path.write_text(text, encoding="utf-8")
+        with pytest.raises(CalibrationError):
+            load_calibration(path)
+    with pytest.raises(inspection.PlanError):
+        inspection.plan_from_dict({**PLAN, "profile": {"rules": {"r": {"max_c": huge}}}})
+    state = {"elapsed_ms": 0, "slots": [{**STATE["slots"][0], "target_c": huge}]}
+    with pytest.raises(rack_check.RackCheckError):
+        rack_check.check_rack(np.zeros((24, 32), dtype=np.float32), state, 640, 480)
+    with pytest.raises(rack_check.RackCheckError):
+        rack_watch.simulate(state, "healthy", 3, 100, 640, 480)
+    baseline = {"schema": sensor_drift.SCHEMA, "width": 1, "height": 1, "mean_c": [[1.0]], "dead_pixels": []}
+    baseline["ambient_c"] = huge
+    for change in ({}, {"ambient_c": 1.0, "width": float("inf")}):
+        with pytest.raises(sensor_drift.DriftError):
+            sensor_drift.load_baseline(_write(tmp_path / "base.json", {**baseline, **change}))
 
 
 def test_the_bell_of_a_refused_command_and_the_time_stamp_do_not_lose_a_frame():
