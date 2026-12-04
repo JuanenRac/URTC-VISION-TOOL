@@ -163,7 +163,7 @@ def suggest_calibration(baseline: Baseline, frames: Any) -> dict[str, Any]:
 def load_baseline(path: str | Path) -> Baseline:
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RecursionError) as error:
         raise DriftError(f"cannot read the baseline: {error}") from error
     if not isinstance(data, dict) or data.get("schema") != SCHEMA:
         raise DriftError(f"the baseline must be an object with schema {SCHEMA}")
@@ -172,7 +172,7 @@ def load_baseline(path: str | Path) -> Baseline:
         width, height = int(data["width"]), int(data["height"])
         dead = tuple((int(p[0]), int(p[1])) for p in data["dead_pixels"])
         ambient = float(data["ambient_c"])
-    except (KeyError, TypeError, ValueError, IndexError) as error:
+    except (KeyError, TypeError, ValueError, IndexError, OverflowError) as error:
         raise DriftError(f"the baseline is damaged: {error}") from error
     if mean.shape != (height, width):
         raise DriftError("the baseline size does not match its pixels")

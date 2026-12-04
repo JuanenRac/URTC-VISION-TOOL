@@ -75,6 +75,7 @@ def check_rack(thermal: np.ndarray, state: dict[str, Any], rgb_width: int, rgb_h
             if occupied not in (True, False):   # "false" as text is true to Python: it must not be believed
                 raise ValueError("occupied must be true or false")
             occupied = bool(occupied)
+            float(target)   # a target too large to compare with a temperature is refused here
         except (KeyError, TypeError, ValueError, OverflowError) as error:
             raise RackCheckError(f"a slot needs slot, roi [x0, y0, x1, y1], occupied and target_c: {error}") from error
         stats = analyze_rgb_roi(thermal, box, rgb_width=rgb_width, rgb_height=rgb_height)
@@ -93,5 +94,5 @@ def load_state(path: str) -> dict[str, Any]:
     try:
         with open(path, encoding="utf-8-sig") as handle:
             return json.load(handle)
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RecursionError) as error:
         raise RackCheckError(f"cannot read the rack state: {error}") from error

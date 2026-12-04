@@ -344,7 +344,7 @@ def cmd_inspect(args: argparse.Namespace) -> int:
         calibration = _load_cal(args)
         if calibration is not None:
             thermal = calibration.apply(thermal)
-    except (OSError, ValueError, CalibrationError) as error:
+    except (OSError, ValueError, RecursionError, CalibrationError) as error:
         print(f"error: {error}", file=sys.stderr)
         return EXIT_BAD_INPUT
     report = inspection.inspect(thermal, components, profile, RGB_WIDTH, RGB_HEIGHT)

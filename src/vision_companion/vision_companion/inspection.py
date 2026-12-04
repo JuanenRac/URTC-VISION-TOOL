@@ -31,9 +31,14 @@ class PlanError(ValueError):
 
 
 def _num(value: Any, name: str) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-        raise PlanError(f"{name} must be a finite number")
-    return float(value)
+    if not isinstance(value, bool) and isinstance(value, (int, float)):
+        try:
+            number = float(value)
+        except OverflowError:   # JSON allows a whole number of any size
+            number = math.inf
+        if math.isfinite(number):
+            return number
+    raise PlanError(f"{name} must be a finite number")
 
 
 @dataclass(frozen=True)

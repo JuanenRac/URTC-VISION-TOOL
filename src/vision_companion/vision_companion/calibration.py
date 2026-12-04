@@ -42,9 +42,13 @@ class CalibrationError(ValueError):
 def _number(value: Any, name: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise CalibrationError(f"{name} must be a number")
-    if not math.isfinite(value):
+    try:
+        number = float(value)
+    except OverflowError:   # JSON allows a whole number of any size
+        raise CalibrationError(f"{name} must be finite") from None
+    if not math.isfinite(number):
         raise CalibrationError(f"{name} must be finite")
-    return float(value)
+    return number
 
 
 @dataclass(frozen=True)
@@ -129,6 +133,6 @@ def load_calibration(path: str | Path) -> Calibration:
         raise CalibrationError(f"cannot read the calibration file: {error}") from error
     try:
         data = json.loads(text)
-    except json.JSONDecodeError as error:
+    except (ValueError, RecursionError) as error:   # also a number with too many digits, or nesting too deep
         raise CalibrationError(f"the calibration file is not valid JSON: {error}") from error
     return calibration_from_dict(data)
