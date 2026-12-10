@@ -36,7 +36,8 @@ def capture(mangle: Callable[[list[ut.CanMessage], dict], list[ut.CanMessage]], 
 
 
 def _chunks(messages: list[ut.CanMessage]) -> list[ut.CanMessage]:
-    return [m for m in messages if m.arbitration_id == ut.CAN_ID_CALIBRATED_CHUNK]
+    # the data, not the check of a chunk
+    return [m for m in messages if m.arbitration_id == ut.CAN_ID_CALIBRATED_CHUNK and len(m.data) == 8]
 
 
 @pytest.mark.parametrize("which", [0, 1, 3])

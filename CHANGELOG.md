@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Every thermal chunk is checked against its index and CRC:** after the four frames of a chunk the companion asks the head for its check (`0x254` with two bytes, answered in four bytes on `0x255`) and asks for the chunk again when it does not match, which catches a frame lost and another repeated in the same answer and frames out of order. A head whose firmware has no check answers with the data, and the image is then read as before. `read_frame(check_chunks=False)` leaves the check out; the simulated head has it unless built with `answers_checks=False`.
+
 - **A repeated or late frame no longer spoils a thermal capture:** the frames carry no index, so a chunk is now trusted only when exactly four of them come for its request; with one more, that chunk and the one before are asked for again. A frame lost and another repeated in the same answer still cannot be noticed.
 
 - **A file with a number too large to use, or nested too deeply, is a message:** a calibration, an inspection plan, a rack state or a drift baseline holding such a value used to end in a traceback instead of the usual error.

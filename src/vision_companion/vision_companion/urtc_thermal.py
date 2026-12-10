@@ -20,6 +20,10 @@ The exchange, as URTC defines it:
 * ``0x254`` with one byte (the chunk index) asks for 16 calibrated pixels; the head answers with
   exactly four ``0x255`` frames of eight bytes, in order, 16 big-endian ``int16`` values in
   hundredths of a degree Celsius. Fewer than four frames is an incomplete answer;
+* ``0x254`` with two bytes (the chunk index and 1) asks for the check of a chunk; the head answers one ``0x255`` frame
+  of four bytes: the index, 1, and the CRC-16/CCITT-FALSE of the index byte followed by the 32 data bytes, high byte
+  first. A head whose firmware predates it ignores the second byte and sends the four data frames: the image is then
+  read as before, without the check;
 * ``0x252``/``0x253`` are the same exchange for the raw sensor words (not used here).
 
 A 32x24 sensor (MLX90640, MLX90642) has 48 chunks, a 16x12 one (MLX90641) has 12; the pixels
@@ -47,6 +51,12 @@ FRAMES_PER_CHUNK = 4
 #: how many answers with frames to spare one capture puts up with before it gives up
 #: (a bus or an adapter that repeats frames all the time)
 MAX_SURPLUS_ANSWERS = 16
+#: how many chunks of one capture may fail their check before it gives up
+MAX_FAILED_CHECKS = 16
+#: how often a check that brought no answer is asked again
+CHECK_ATTEMPTS = 3
+CHECK_FORMAT = 1
+CHECK_BYTES = 4
 BYTES_PER_FRAME = 8
 CENTI_DEGREES = 100.0
 
@@ -111,6 +121,21 @@ def calibrated_chunk_request(index: int) -> CanMessage:
     return CanMessage(CAN_ID_CALIBRATED_REQUEST, bytes([index]))
 
 
+def chunk_check_request(index: int) -> CanMessage:
+    """Asks for the index and CRC of a chunk instead of its data."""
+    return CanMessage(CAN_ID_CALIBRATED_REQUEST, calibrated_chunk_request(index).data + bytes([CHECK_FORMAT]))
+
+
+def chunk_crc(index: int, data: bytes) -> int:
+    """CRC-16/CCITT-FALSE (polynomial 0x1021, start 0xFFFF) of the chunk index byte and the 32 bytes of the chunk."""
+    crc = 0xFFFF
+    for byte in bytes([index]) + data:
+        crc ^= byte << 8
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x1021 if crc & 0x8000 else crc << 1) & 0xFFFF
+    return crc
+
+
 def parse_status(message: CanMessage) -> ThermalStatus:
     """The status carried by an answer on ``0x251``."""
     if message.arbitration_id != CAN_ID_STATUS or len(message.data) != 1:
@@ -150,6 +175,11 @@ class FrameAssembler:
     def forget(self, index: int) -> None:
         """Takes a stored chunk back, so that it is asked for again (its frames cannot be trusted)."""
         self._have[index] = False
+
+    def chunk_bytes(self, index: int) -> bytes:
+        """The 32 bytes of a stored chunk, as they travelled."""
+        start = index * PIXELS_PER_CHUNK
+        return self._values[start:start + PIXELS_PER_CHUNK].astype(">i2").tobytes()
 
     def next_request(self) -> CanMessage:
         """The request for the first chunk still missing (and the chunk the next frames are taken to answer)."""
@@ -202,10 +232,12 @@ class SimulatedThermalHead:
 
     It follows the documented behaviour: no answer to a chunk request unless a capture is ready, the
     status goes busy then ready, values are clamped to the int16 range of hundredths of a degree.
-    ``polls_until_ready`` is how many status queries answer *busy* after a trigger.
+    ``polls_until_ready`` is how many status queries answer *busy* after a trigger. ``answers_checks=False``
+    is a head with the earlier firmware: it ignores the second byte of a check request and sends the data.
     """
 
-    def __init__(self, frame_c: np.ndarray, variant: str = "90640", polls_until_ready: int = 0) -> None:
+    def __init__(self, frame_c: np.ndarray, variant: str = "90640", polls_until_ready: int = 0, *,
+                 answers_checks: bool = True) -> None:
         width, height = _shape(variant)
         if frame_c.shape != (height, width):
             raise ThermalProtocolError(f"a {variant} image is {width}x{height} pixels, got shape {frame_c.shape}")
@@ -216,6 +248,7 @@ class SimulatedThermalHead:
         self.status = ThermalStatus.IDLE
         self._busy_polls_left = 0
         self.error_on_trigger = False
+        self.answers_checks = answers_checks
 
     def handle(self, message: CanMessage) -> list[CanMessage]:
         """The messages the head sends in answer to ``message`` (possibly none)."""
@@ -240,11 +273,33 @@ class SimulatedThermalHead:
             if index >= chunk_count(self.variant):
                 return []
             payload = self._centi[index * PIXELS_PER_CHUNK:(index + 1) * PIXELS_PER_CHUNK].tobytes()
+            if self.answers_checks and len(message.data) == 2 and message.data[1] == CHECK_FORMAT:
+                crc = chunk_crc(index, payload)
+                return [CanMessage(CAN_ID_CALIBRATED_CHUNK, bytes([index, CHECK_FORMAT, crc >> 8, crc & 0xFF]))]
             return [
                 CanMessage(CAN_ID_CALIBRATED_CHUNK, payload[i:i + BYTES_PER_FRAME])
                 for i in range(0, len(payload), BYTES_PER_FRAME)
             ]
         return []
+
+
+def _ask_check(send: Callable[[CanMessage], None], receive: Callable[[], list[CanMessage]],
+               index: int) -> tuple[int | None, int]:
+    """Asks for the check of a chunk: (the CRC the head states, or None; how many data frames came instead)."""
+    send(chunk_check_request(index))
+    data_frames = 0
+    for _look in range(FRAMES_PER_CHUNK + 1):
+        heard = receive()
+        for message in heard:
+            if message.arbitration_id != CAN_ID_CALIBRATED_CHUNK:
+                continue
+            if len(message.data) == CHECK_BYTES and message.data[0] == index and message.data[1] == CHECK_FORMAT:
+                return (message.data[2] << 8) | message.data[3], data_frames
+            if len(message.data) == BYTES_PER_FRAME:
+                data_frames += 1
+        if data_frames >= FRAMES_PER_CHUNK or not heard:
+            break
+    return None, data_frames
 
 
 def read_frame(
@@ -254,6 +309,7 @@ def read_frame(
     variant: str = "90640",
     max_polls: int = 50,
     chunk_retries: int = 0,
+    check_chunks: bool = True,
 ) -> np.ndarray:
     """Runs a whole capture over two callables: ``send(message)`` and ``receive() -> list[CanMessage]``.
 
@@ -269,8 +325,13 @@ def read_frame(
     The frames carry no index, so a chunk is only trusted when exactly four of them came for its request. With one more
     (a repeated frame, or one that arrives late) there is no telling which four are right, nor whether the extra one
     belonged to the chunk before: both are asked for again, whatever ``chunk_retries`` says, up to
-    ``MAX_SURPLUS_ANSWERS`` times in a capture. A frame lost and another repeated within the same answer still adds up
-    to four and cannot be noticed; that needs an index in the protocol.
+    ``MAX_SURPLUS_ANSWERS`` times in a capture.
+
+    With ``check_chunks`` (the default) every chunk is then compared with the index and CRC the head states for it,
+    which also catches what the count cannot: a frame lost and another repeated within the same answer, or frames out
+    of order. A chunk that does not match, or whose check does not come, is asked for again, up to
+    ``MAX_FAILED_CHECKS`` times in a capture. A head whose firmware has no check answers the question with the data
+    itself; the rest of the capture is then read without checks, as before.
     """
     if chunk_retries < 0:
         raise ValueError("chunk_retries cannot be negative")
@@ -291,6 +352,8 @@ def read_frame(
     retries_left = chunk_retries
     previous: int | None = None  # the chunk stored just before: a late frame of its answer shows up with the next one
     surplus_answers = 0
+    head_checks: bool | None = None if check_chunks else False  # None: not known yet whether the head has the check
+    failed_checks = 0
     while not assembler.complete:
         index = assembler.missing[0]
         send(assembler.next_request())
@@ -326,6 +389,25 @@ def read_frame(
             retries_left -= 1
             receive()    # what is still on its way belongs to the attempt that was given up
             continue
+        if head_checks is not False:
+            stated: int | None = None
+            data_frames = 0
+            for _attempt in range(CHECK_ATTEMPTS):
+                stated, data_frames = _ask_check(send, receive, index)
+                if stated is not None or data_frames >= FRAMES_PER_CHUNK:
+                    break
+            if stated is None and head_checks is None and data_frames >= FRAMES_PER_CHUNK:
+                head_checks = False   # the data again instead of a check: a head with the earlier firmware
+                receive()             # whatever of that answer is still on its way
+            elif stated != chunk_crc(index, assembler.chunk_bytes(index)):
+                failed_checks += 1
+                if failed_checks > MAX_FAILED_CHECKS:
+                    raise ThermalProtocolError(f"chunk {index} does not match the check the head states for it")
+                assembler.forget(index)
+                receive()
+                continue
+            else:
+                head_checks = True
         previous = index
         retries_left = chunk_retries
     return assembler.frame_c()

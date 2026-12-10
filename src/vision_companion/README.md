@@ -7,12 +7,12 @@ project - see the repo root README for the full project context.
 There is no real PCB for this tool head yet (see [`../../hardware/README.md`](../../hardware/README.md)),
 so no capture from a real sensor has happened. The companion speaks the CAN messages of URTC's thermal
 inspection tool (`urtc_thermal.py`, identifiers `0x250`-`0x255`): it builds the requests and puts the
-16-pixel chunks back together, `slcan_link.py` carries them over a serial CAN adapter (`capture`), and a
+16-pixel chunks back together (each one compared with the index and CRC the head states for it, when its firmware has them), `slcan_link.py` carries them over a serial CAN adapter (`capture`), and a
 simulated adapter and head answer them in the tests. What's real and fully working today is the processing
 pipeline those captures will feed: synthetic thermal/RGB frame generation, false-color thermal
 rendering, real RGB->thermal ROI alignment and stats extraction (`alignment.py`; invalid pixels
 are left out and counted), thermal sensors of 32x24 and 16x12 pixels, and stats reporting - runs
-end-to-end with no hardware attached, verified by 274 real pytest cases.
+end-to-end with no hardware attached, verified by 294 real pytest cases.
 
 ## Layout
 
@@ -87,7 +87,7 @@ pytest
 ruff check .
 ```
 
-274 real pytest cases: `tests/test_cli.py` (synthetic frame generation, false-color rendering,
+294 real pytest cases: `tests/test_cli.py` (synthetic frame generation, false-color rendering,
 CLI commands), `tests/test_alignment.py` (ROI coordinate mapping, out-of-bounds/degenerate-input
 guards including a ROI with no real overlap with the thermal frame at all, ROI stats
 extraction), `tests/test_robustness.py` (invalid pixels, sensor variants, degenerate input,

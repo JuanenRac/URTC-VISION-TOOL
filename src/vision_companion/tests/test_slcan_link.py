@@ -61,13 +61,18 @@ def test_what_is_not_a_standard_data_frame_is_not_a_message(line):
     assert parse_line(line) is None
 
 
+def data_requests(simulated) -> int:
+    """The requests for the data of a chunk (two bytes ask for its check)."""
+    return sum(1 for m in simulated.requests if m.arbitration_id == CAN_ID_CALIBRATED_REQUEST and len(m.data) == 1)
+
+
 def test_the_image_of_the_head_comes_back_over_the_serial_line(adapter):
     simulated = adapter()
     frame = capture(simulated.url, idle_wait_s=FAST)
     assert frame.shape == (24, 32)
     assert np.allclose(frame, image(), atol=0.006)  # hundredths of a degree
     assert [m.arbitration_id for m in simulated.requests][:2] == [CAN_ID_TRIGGER, CAN_ID_STATUS]
-    assert sum(1 for m in simulated.requests if m.arbitration_id == CAN_ID_CALIBRATED_REQUEST) == 48
+    assert data_requests(simulated) == 48
 
 
 def test_the_adapter_is_set_up_and_closed_the_way_an_slcan_adapter_wants(adapter):
@@ -88,7 +93,7 @@ def test_a_head_that_needs_a_few_polls_is_waited_for(adapter):
 def test_the_small_sensor_has_twelve_chunks(adapter):
     simulated = adapter(SimulatedThermalHead(image(16, 12), variant="90641"))
     assert capture(simulated.url, variant="90641", idle_wait_s=FAST).shape == (12, 16)
-    assert sum(1 for m in simulated.requests if m.arbitration_id == CAN_ID_CALIBRATED_REQUEST) == 12
+    assert data_requests(simulated) == 12
 
 
 def test_noise_on_the_line_is_ignored(adapter):

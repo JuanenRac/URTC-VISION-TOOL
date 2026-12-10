@@ -72,7 +72,7 @@ def test_a_whole_image_travels_through_the_exchange_with_hundredth_degree_precis
     got = ut.read_frame(send=send, receive=receive, variant=variant)
     assert got.shape == truth.shape and got.dtype == np.float32
     assert np.allclose(got, truth, atol=0.005 + 1e-3)
-    chunk_requests = [m for m in sent if m.arbitration_id == 0x254]
+    chunk_requests = [m for m in sent if m.arbitration_id == 0x254 and len(m.data) == 1]   # two bytes ask for the check
     assert [m.data[0] for m in chunk_requests] == list(range(ut.chunk_count(variant)))
     assert sent[0] == ut.trigger_message()
 
