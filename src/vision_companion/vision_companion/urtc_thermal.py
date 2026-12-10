@@ -44,6 +44,9 @@ CAN_ID_CALIBRATED_CHUNK = 0x255
 
 PIXELS_PER_CHUNK = 16
 FRAMES_PER_CHUNK = 4
+#: how many answers with frames to spare one capture puts up with before it gives up
+#: (a bus or an adapter that repeats frames all the time)
+MAX_SURPLUS_ANSWERS = 16
 BYTES_PER_FRAME = 8
 CENTI_DEGREES = 100.0
 
@@ -143,6 +146,10 @@ class FrameAssembler:
     @property
     def missing(self) -> list[int]:
         return [index for index, have in enumerate(self._have) if not have]
+
+    def forget(self, index: int) -> None:
+        """Takes a stored chunk back, so that it is asked for again (its frames cannot be trusted)."""
+        self._have[index] = False
 
     def next_request(self) -> CanMessage:
         """The request for the first chunk still missing (and the chunk the next frames are taken to answer)."""
@@ -258,6 +265,12 @@ def read_frame(
     ``chunk_retries`` (0 by default, the behaviour so far) asks again for a chunk that was not answered, up to that
     many times per chunk, after discarding whatever was received for the lost attempt so that a late frame of it is
     never mixed into the new one.
+
+    The frames carry no index, so a chunk is only trusted when exactly four of them came for its request. With one more
+    (a repeated frame, or one that arrives late) there is no telling which four are right, nor whether the extra one
+    belonged to the chunk before: both are asked for again, whatever ``chunk_retries`` says, up to
+    ``MAX_SURPLUS_ANSWERS`` times in a capture. A frame lost and another repeated within the same answer still adds up
+    to four and cannot be noticed; that needs an index in the protocol.
     """
     if chunk_retries < 0:
         raise ValueError("chunk_retries cannot be negative")
@@ -276,22 +289,43 @@ def read_frame(
         raise ThermalProtocolError("the head did not become ready")
     assembler = FrameAssembler(variant)
     retries_left = chunk_retries
+    previous: int | None = None  # the chunk stored just before: a late frame of its answer shows up with the next one
+    surplus_answers = 0
     while not assembler.complete:
+        index = assembler.missing[0]
         send(assembler.next_request())
         done = False
+        frames = 0
         for _look in range(FRAMES_PER_CHUNK + 1):
             heard = receive()
             for frame in (m for m in heard if m.arbitration_id == CAN_ID_CALIBRATED_CHUNK):
-                done = assembler.feed(frame) or done
+                frames += 1
+                if not done:
+                    done = assembler.feed(frame)
             if done or not heard:
                 break
+        if done and frames == FRAMES_PER_CHUNK and assembler.complete:
+            # nothing may trail the last chunk
+            frames += sum(1 for m in receive() if m.arbitration_id == CAN_ID_CALIBRATED_CHUNK)
+        if frames > FRAMES_PER_CHUNK:
+            surplus_answers += 1
+            if surplus_answers > MAX_SURPLUS_ANSWERS:
+                raise ThermalProtocolError(
+                    f"chunk {index} keeps arriving with more than four frames: the bus or the adapter repeats frames")
+            assembler.abandon_chunk()
+            assembler.forget(index)
+            if previous is not None:
+                assembler.forget(previous)
+                previous = None
+            receive()    # what is still on its way belongs to the attempts that were given up
+            continue
         if not done:
-            index = assembler.missing[0]
             assembler.abandon_chunk()
             if retries_left <= 0:
                 raise ThermalProtocolError(f"chunk {index} was not answered with four frames")
             retries_left -= 1
             receive()    # what is still on its way belongs to the attempt that was given up
             continue
+        previous = index
         retries_left = chunk_retries
     return assembler.frame_c()

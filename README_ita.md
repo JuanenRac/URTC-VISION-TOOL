@@ -29,7 +29,7 @@
 |---|---|
 | Versione | `0.2.4` |
 | Maturità | Funzionale |
-| Test | 274 (`pytest`) |
+| Test | 286 (`pytest`) |
 | Tecnologia | C / STM32 / Python vision companion |
 | Destinazione | Una scheda con microcontrollore (il firmware); compilato su un PC |
 | Su hardware reale | Non ancora: per questa versione non risulta alcuna esecuzione su hardware reale |
