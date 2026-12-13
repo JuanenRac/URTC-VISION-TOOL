@@ -11,8 +11,6 @@
 name: URTC nightly CI
 
 on:
-  schedule:
-    - cron: "55 2 * * *"
   workflow_dispatch:
 
 permissions:
