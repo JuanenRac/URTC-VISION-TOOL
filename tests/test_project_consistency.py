@@ -1,3 +1,4 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 """Checks that keep the build scripts and the published numbers honest.
 
 - The Linux and Windows build scripts must compile the same host test sources:

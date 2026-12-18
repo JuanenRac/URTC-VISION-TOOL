@@ -1,3 +1,4 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 """The software bench of the sensor link (tools/sensor_bench.py): the scripts it writes, how it reads the answers, its reference, and the run against the virtual link when a compiler is there."""
 import contextlib
 import io

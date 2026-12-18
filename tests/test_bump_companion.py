@@ -1,3 +1,4 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 """The version of the Python vision_companion package has its own odometer step in bump.py (it is independent of the version of the project)."""
 import importlib.util
 import subprocess

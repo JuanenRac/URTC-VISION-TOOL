@@ -1,3 +1,4 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 """docs/CLI_REFERENCE.md must describe the CLI that exists: its version, every
 command, every option and the exit codes. (The help texts themselves are not
 compared character by character - argparse lays them out differently between
