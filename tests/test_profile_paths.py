@@ -1,5 +1,4 @@
 """Tests for tools/_profile_paths.py."""
-import importlib.util
 import subprocess
 import sys
 import tempfile
@@ -7,10 +6,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-spec = importlib.util.spec_from_file_location("_profile_paths", ROOT / "tools" / "_profile_paths.py")
-pp = importlib.util.module_from_spec(spec)
-sys.modules["_profile_paths"] = pp
-spec.loader.exec_module(pp)
+sys.path.insert(0, str(ROOT / "tools"))
+
+import _profile_paths as pp  # noqa: E402
 
 DRIVE = "C" + ":"
 
