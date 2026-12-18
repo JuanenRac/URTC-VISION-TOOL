@@ -1,3 +1,4 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 """The Melexis drivers vendored in third_party/ match their lock and the copy URTC compiles."""
 import json
 import shutil

@@ -1,3 +1,4 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 """tools/host_tests.json is the one list of host suites that the shared executor (tools/run_host_tests.py) builds and runs."""
 import os
 import sys

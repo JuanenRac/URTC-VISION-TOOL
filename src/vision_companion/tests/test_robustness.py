@@ -1,3 +1,4 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 """Edge cases of the companion: invalid pixels, degenerate input, sensor
 variants and the packaging contract."""
 from __future__ import annotations
