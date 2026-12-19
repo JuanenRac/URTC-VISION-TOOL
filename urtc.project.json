@@ -3,7 +3,7 @@
   "ecosystem": "URTC",
   "name": "URTC-VISION-TOOL",
   "version": "0.2.6",
-  "min_common": "0.3.6",
+  "min_common": "0.3.8",
   "role": "firmware",
   "stack": "firmware-c",
   "technologies": [
