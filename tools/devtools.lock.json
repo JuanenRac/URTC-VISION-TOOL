@@ -9,6 +9,7 @@
     "test.sh": "58404d327cb400b300ba8229492d0a3a1e62a72db631057f1b45f90cac84ad00",
     "tools/_doc_policy.py": "016d86445a32d8b9c71623fed1c91c81d64b7f422ad0db8277ed15f0278da3bb",
     "tools/_file_headers.py": "8f8453a30113ada0822c7b0ea6d2e64275f023b3d62ff8d015706e7d20eee19b",
+    "tools/_profile_paths.py": "47b9ee46c61e0cd1d1e042d7eef1afd5f105460a0432cb4acdb985117375e452",
     "tools/_readme_parity.py": "c600724b67401b2d9a2ccdaf072c657e2727a490c653078ed72d943adff5e811",
     "tools/_readme_svg.py": "aa18ba5a0266bce6ec0a26aea5fc19d3422aa818311dd991a2e04370484c7925",
     "tools/_tracked_names.py": "8933b0af422a2f527cf48933a8202b384e83a56adae138bd09c304a6ae191083",
