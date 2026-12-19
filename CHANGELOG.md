@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The copies of the table of versions are current:** taken again from the shared code after the latest releases.
+
 ## [0.2.6] - Profile path check, author headers and no scheduled workflows
 
 - **The lock of the shared tools lists the profile path check:** `tools/devtools.lock.json` now names `tools/_profile_paths.py`, which the repository already carried, so the nightly check of the family accepts the lock.
