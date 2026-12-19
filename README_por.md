@@ -27,7 +27,7 @@
 
 | | |
 |---|---|
-| Versão | `0.2.5` |
+| Versão | `0.2.6` |
 | Maturidade | Funcional |
 | Testes | 294 (`pytest`) |
 | Tecnologia | C / STM32 / Python vision companion |
