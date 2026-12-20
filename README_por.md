@@ -1,3 +1,9 @@
+<!-- =============================================================================
+URTC-VISION-TOOL
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+GPL-3.0-or-later - see LICENSE
+============================================================================= -->
+
 <p align="center">
   <img src="/images/URTC_VISION_TOOL_BANNER.svg" alt="Logótipo da URTC Visión Tool" width="100%">
 </p>
