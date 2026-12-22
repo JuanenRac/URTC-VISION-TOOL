@@ -9,11 +9,12 @@ or keeps."""
 from __future__ import annotations
 
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
 
-from vision_companion import rack_check, rack_watch
+from vision_companion import cli, rack_check, rack_watch
 from vision_companion.rack_check import RackCheckError
 
 AMBIENT = 24.0
@@ -239,3 +240,20 @@ def test_a_tip_that_is_not_ordered_to_heat_stays_at_the_ambient_with_a_little_no
     frames = rack_watch.simulate(one_slot(target_c=0), "healthy", 10, 10_000, 640, 480, seed=7)
     assert float(np.abs(frames - AMBIENT).max()) < 1.0
     assert float(frames.std()) > 0.0
+
+
+@pytest.mark.parametrize("state", [5, None, 1.5, True, [], "abc", [[1, 2]]])
+def test_a_state_that_is_not_an_object_is_refused_by_the_watch_with_a_reason(state: object) -> None:
+    with pytest.raises(RackCheckError, match="needs a list of slots"):
+        rack_watch.watch(np.full((2, 24, 32), AMBIENT, dtype=np.float32), state, 640, 480, 1000)
+
+
+@pytest.mark.parametrize("content", ["5", "null", "true", "1.5", '"abc"', "[]"])
+def test_the_watch_command_ends_with_bad_input_when_the_state_file_is_not_an_object(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], content: str,
+) -> None:
+    state_path, frames_path = tmp_path / "state.json", tmp_path / "frames.npy"
+    state_path.write_text(content, encoding="utf-8")
+    np.save(frames_path, np.full((2, 24, 32), AMBIENT, dtype=np.float32))
+    assert cli.main(["rack-watch", str(state_path), "--frames", str(frames_path)]) == cli.EXIT_BAD_INPUT
+    assert "error:" in capsys.readouterr().err
