@@ -76,6 +76,8 @@ def check_rack(thermal: np.ndarray, state: dict[str, Any], rgb_width: int, rgb_h
                 raise ValueError("occupied must be true or false")
             occupied = bool(occupied)
             float(target)   # a target too large to compare with a temperature is refused here
+            if target < 0:
+                raise ValueError("target_c cannot be negative")   # a cold tip would be judged as reached
         except (KeyError, TypeError, ValueError, OverflowError) as error:
             raise RackCheckError(f"a slot needs slot, roi [x0, y0, x1, y1], occupied and target_c: {error}") from error
         stats = analyze_rgb_roi(thermal, box, rgb_width=rgb_width, rgb_height=rgb_height)
