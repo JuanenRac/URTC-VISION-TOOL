@@ -54,6 +54,8 @@ class SlotHistory:
 def watch(frames: np.ndarray, state: dict[str, Any], rgb_width: int, rgb_height: int, interval_ms: int,
           ambient_c: float | None = None) -> list[SlotHistory]:
     """Judge a stack of frames ``(n, height, width)``, one every ``interval_ms`` from the moment the targets were set."""
+    if not isinstance(state, dict):
+        raise RackCheckError("the state needs a list of slots")
     if frames.ndim != 3 or frames.shape[0] == 0:
         raise RackCheckError("the frames must be a stack of (height, width) frames")
     if isinstance(interval_ms, bool) or not isinstance(interval_ms, int) or interval_ms <= 0:
