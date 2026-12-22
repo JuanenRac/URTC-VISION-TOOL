@@ -99,7 +99,8 @@ def simulate(state: dict[str, Any], scenario: str, count: int, interval_ms: int,
         raise RackCheckError("the state needs a list of slots")
     try:
         for item in slots:
-            float(int(item.get("target_c", 0)))
+            if float(int(item.get("target_c", 0))) < 0:
+                raise ValueError("target_c cannot be negative")
     except (AttributeError, TypeError, ValueError, OverflowError) as error:
         raise RackCheckError(f"every slot must be an object with a whole target_c: {error}") from error
     rng = np.random.default_rng(seed)

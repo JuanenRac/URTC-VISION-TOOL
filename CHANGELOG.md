@@ -20,6 +20,10 @@ All notable changes to this project are documented here.
 
 - **The copies of the table of versions are current:** taken again from the shared code after the latest releases.
 
+### Fixed
+
+- **A negative `target_c` is refused:** the rack check, the rack watch and the rack simulator now raise `RackCheckError` ("target_c cannot be negative") for a slot with a negative target, occupied or not; before, a cold tip given a negative target was judged as reached. Covered by `tests/test_rack_negative_target.py` (5 tests).
+
 ## [0.2.6] - Profile path check, author headers and no scheduled workflows
 
 - **The lock of the shared tools lists the profile path check:** `tools/devtools.lock.json` now names `tools/_profile_paths.py`, which the repository already carried, so the nightly check of the family accepts the lock.
