@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The command line is tested at its refusals:** a capture with a negative number of retries, with a calibration file that is wrong or that does not fit the frame, with a link that fails or a head that gives no image, and an inspection, a rack check and a rack watch given a stack of frames of the wrong shape or a calibration that does not fit; the inspection posts to the datalake and ends when it refuses. 8 new tests; the README says 302.
+
 ### Changed
 
 - The README now starts with the name and e-mail of the author.
