@@ -33,7 +33,7 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| 版本 | `0.2.6` |
+| 版本 | `0.2.7` |
 | 成熟度 | 可用 |
 | 测试 | 398 (`pytest`) |
 | 技术栈 | C / STM32 / Python vision companion |

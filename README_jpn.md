@@ -33,7 +33,7 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| バージョン | `0.2.6` |
+| バージョン | `0.2.7` |
 | 成熟度 | 機能する |
 | テスト | 398 (`pytest`) |
 | 技術 | C / STM32 / Python vision companion |
