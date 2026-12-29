@@ -111,9 +111,9 @@ the RGB test-pattern PNG:
 
 ```
 $ ls -la /tmp/vc_selftest_out
--rw-r--r-- 1 juane 197609 1962 rgb_frame.png
--rw-r--r-- 1 juane 197609 3200 thermal_frame.npy
--rw-r--r-- 1 juane 197609 3846 thermal_frame_falsecolor.png
+-rw-r--r-- 1 user  197609 1962 rgb_frame.png
+-rw-r--r-- 1 user  197609 3200 thermal_frame.npy
+-rw-r--r-- 1 user  197609 3846 thermal_frame_falsecolor.png
 ```
 
 ### `capture --port PORT [--bitrate KBPS] [--chunk-retries N] [--out DIR] [--variant VARIANT] [--range LOW HIGH] [--calibration FILE]`
