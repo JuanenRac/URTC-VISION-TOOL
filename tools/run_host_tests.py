@@ -377,12 +377,16 @@ def translate_arguments(argv: list[str]) -> list[str]:
     return result
 
 
+WSL_VARIABLES = ("ALLOW_LOCAL_BUILD", "CI", "GITHUB_ACTIONS", "URTC_SANITIZE", "URTC_HOST_RUNNER", "URTC_HOST_JOBS", "HOST_CC")
+
+
 def through_wsl(argv: list[str]) -> int:
     wsl = shutil.which("wsl")
     if wsl is None:
         print("HOST_TESTS=SKIPPED these suites need a 64-bit Linux host or a host C compiler (install WSL, or run this tool on Linux)")
         return 2
-    result = subprocess.run([wsl, "--cd", str(ROOT), "--", "python3", "tools/run_host_tests.py", *translate_arguments(argv)])
+    variables = [f"{name}={os.environ[name]}" for name in WSL_VARIABLES if os.environ.get(name)]     # WSL does not inherit the environment
+    result = subprocess.run([wsl, "--cd", str(ROOT), "--", "env", *variables, "python3", "tools/run_host_tests.py", *translate_arguments(argv)])
     return result.returncode
 
 
