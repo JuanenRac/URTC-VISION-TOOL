@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The shared files copied from URTC-COMMON are up to date with its current version.
+
 - The copies of the shared tools of URTC-DEVTOOLS are current: a check that did not run is not a pass (`build-test` ends with 75), a git that never answers no longer hangs the check of the translations, and the manifest facts read the CI workflows better.
 - The host tests run through WSL receive the variables that govern them.
 
@@ -13,7 +15,6 @@ All notable changes to this project are documented here.
 
 ## [0.2.7] - A negative target temperature refused and the rack verdicts tested at their limits
 
-- The shared files copied from URTC-COMMON are up to date with its current version.
 - **The rack verdicts and the rack watch are tested at their limits:** `tests/test_rack_edges.py` checks every verdict at the hundredth of a degree and at the millisecond where it changes, a reading that is not a number, an elapsed time or an interval that is a boolean, a fraction or negative, an occupancy or a target that is not a real value, a region that is not a box, the three steady readings in a row before a swap, a fault that blocks the swap, the first time at the target, and the numbers that the rack simulator refuses or keeps in each scenario. 78 new tests.
 
 - **The rack watch refuses a state that is not an object with a reason:** a state file that holds a number, `null`, `true` or a text made `rack-watch` stop with a Python traceback instead of the exit code for bad input; it now answers "the state needs a list of slots". 13 new tests; the README says 393.
